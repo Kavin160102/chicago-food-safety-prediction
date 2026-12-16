@@ -1,4 +1,4 @@
-# Chicago Food Safety & Business Licensing — Big Data & BI Solo Portfolio
+# Chicago Food Safety and Business Licensing
 
 > **Course:** Big Data & Business Intelligence (`BST-CS4BD-08`)  
 > **Author:** Kavin Ganapathy  
