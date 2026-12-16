@@ -322,6 +322,6 @@ See [docs/02_governance_and_datasheet.md](docs/02_governance_and_datasheet.md) a
 
 Kavin Ganapathy
 
-Module: Big Data and Business Intelligence (`BST-CS4BD-08`)
+Module: Big Data and Business Intelligence 
 
 GitHub: [Kavin160102/chicago-food-safety-prediction](https://github.com/Kavin160102/chicago-food-safety-prediction)
