@@ -1,6 +1,6 @@
 # Automated Data Quality & Reconciliation Report
 
-> **Generated UTC:** `2026-12-16T15:12:01.472688+00:00`  
+> **Generated UTC:** `2026-12-16T17:47:43.199197+00:00`  
 > **Pipeline Stage:** Bronze → Silver & Quarantine (DuckDB + Parquet)
 
 ## 1. End-to-End Row Reconciliation
