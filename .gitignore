@@ -17,5 +17,12 @@ data/gold/*
 !data/quarantine/.gitkeep
 !data/gold/.gitkeep
 
+# Secrets & cloud credentials (NEVER commit real keys)
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+
 # OS & editor artifacts
 .DS_Store

@@ -1,9 +1,9 @@
 # Chicago Food Safety & Business Licensing — Big Data & BI Solo Portfolio
 
 > **Course:** Big Data & Business Intelligence (`BST-CS4BD-08`)  
-> **Author:** Kavin Ganapathy
-> 
-> **Stack:** DuckDB · Apache Parquet (ZSTD) · Python · Pytest · Kimball Star Schema (SCD Type 2)
+> **Author:** Kavin Ganapathy  
+> **Stack:** AWS S3 · DuckDB (`httpfs`) · Apache Parquet (ZSTD) · Python · Pytest · Kimball Star Schema (SCD Type 2) · Looker Studio  
+> **Live 5-Page Dashboard:** [Open Interactive Looker Studio Dashboard](https://datastudio.google.com/s/iPbe5Ue969s)
 
 ---
 
@@ -30,6 +30,9 @@ Raw CSVs (881.4 MB, 1.53M rows)
           │
           ▼  src/pipeline/silver_to_gold.py (Kimball Star Schema + SCD Type 2 temporal join)
    [ GOLD ]    5 Star Schema Tables + 5 BI-Ready KPI Marts (SUM/SUM semantic layer)
+          │
+          ├──▶ src/pipeline/s3_sync.py (DuckDB httpfs) ──▶ [ AWS S3 LAKEHOUSE ] s3://<bucket>/{bronze,silver,quarantine,gold}/
+          └──▶ src/pipeline/export_looker_csvs.py      ──▶ [ LOOKER STUDIO BI ] 5-Page Dark-Theme Executive Dashboard
 ```
 
 ---
@@ -49,7 +52,14 @@ python3 -m venv .venv
 # (Optional) Re-run raw source profiling JSON first
 .venv/bin/python -m src.pipeline.run --profile
 
-# 3. Verify all data quality, SCD2, referential integrity, and KPI assertions
+# (Optional) Mirror all Medallion Parquet & Looker CSVs to AWS S3 via DuckDB httpfs
+# Requires AWS CLI credentials (~/.aws/credentials) or AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env vars
+.venv/bin/python -m src.pipeline.run --s3-bucket <your-bucket-name> --s3-region <aws-region> --verify-s3
+
+# (Optional) Standalone S3 sync or remote S3 Gold SQL verification
+.venv/bin/python -m src.pipeline.s3_sync --bucket <your-bucket-name> --verify-only
+
+# 3. Verify all data quality, SCD2, referential integrity, KPI & S3 hygiene assertions
 .venv/bin/pytest -v tests/
 ```
 
@@ -72,21 +82,28 @@ python3 -m venv .venv
 │   ├── ingest_bronze.py                   # CSV -> ZSTD Parquet Bronze ingestion
 │   ├── bronze_to_silver.py                # Validation, quarantine, regime-aware parser & DQ report
 │   ├── silver_to_gold.py                  # SCD Type 2 Star Schema & Gold KPI marts
-│   └── run.py                             # Single end-to-end entry point
+│   ├── export_looker_csvs.py              # Gold -> Looker Studio BI CSV exporter
+│   ├── s3_sync.py                         # AWS S3 Medallion sync & direct S3 SQL verifier (DuckDB httpfs)
+│   └── run.py                             # Single end-to-end entry point (local + optional S3)
+├── dashboard/
+│   └── README.md                          # Live 5-page Looker Studio link, KPI formulas & PDF backup notes
 ├── tests/
-│   └── test_pipeline.py                   # 10 automated pytest verification checks
+│   └── test_pipeline.py                   # 11 automated pytest verification checks
 ├── notebooks/
 │   └── portfolio_walkthrough.ipynb        # Executed end-to-end presentation walkthrough
 ├── docs/
 │   ├── 01_project_proposal.md             # Proposal: question, profiling, KPI tree, risk register
 │   ├── 02_governance_and_datasheet.md     # Gebru et al. Datasheet, GDPR & bias analysis
 │   ├── 03_ai_use_log.md                   # AI usage & independent verification log
+│   ├── 04_looker_studio_dashboard_guide.md# Step-by-step Looker Studio build guide
 │   ├── data_quality_report.md             # Auto-generated Bronze->Silver reconciliation report
 │   ├── source_profile.json                # Automated profiling output
 │   └── adr/
 │       ├── 0001-engine-and-file-format.md
 │       ├── 0002-scd2-temporal-license-join.md
-│       └── 0003-quarantine-vs-nullable-keys.md
+│       ├── 0003-quarantine-vs-nullable-keys.md
+│       └── 0004-aws-s3-lakehouse-storage.md
+├── .env.example                           # Placeholder AWS S3 env vars (real .env gitignored)
 ├── pyproject.toml
 └── requirements.txt
 ```
@@ -119,7 +136,7 @@ python3 -m venv .venv
    * A naive join without SCD Type 2 would have inflated matched rows **6.82×** (from 303k to 2.07M rows).
 3. **Community Area Disparities:** Across all 77 official Chicago Community Areas (filtering to `>= 1,000` completed inspections), **West Garfield Park (30.22%, +7.99 pp)**, **Greater Grand Crossing (29.97%, +7.74 pp)**, and **Auburn Gresham (29.17%, +6.94 pp)** fail at about **2.2×** the rate of **O'Hare (13.48%)** and about **1.7–1.8×** the rate of **The Loop (16.82%)**. *Caveat:* rates reflect inspection targeting (risk-based, complaint-driven, re-inspections), not only underlying hygiene — see `docs/02_governance_and_datasheet.md` (Selection / Feedback-Loop Bias).
 4. **Regulatory Regime Shift (July 2018):** Switching from Chicago's 45-code ordinance to the 63-code FDA Food Code drove `Pass w/ Conditions` from **10.93% → 24.97%** and priority/critical violation incidence from **14.91% → 51.15%**, while headline `Fail` rate stayed stable (**22.16% → 22.74%**).
-5. **Engineering Performance & Quality:** DuckDB + ZSTD Parquet compressed raw storage **6.33×** (881.4 MB → 139.3 MB), runs the entire 1.53M-row Medallion pipeline in **~5.0 seconds**, quarantines **6,015** invalid records with explicit rule reasons, and passes **10/10** automated `pytest` checks.
+5. **Engineering Performance & Quality:** DuckDB + ZSTD Parquet compressed raw storage **6.33×** (881.4 MB → 139.3 MB), runs the entire 1.53M-row Medallion pipeline in **~5.3 seconds**, quarantines **6,015** invalid records with explicit rule reasons, and passes **11/11** automated `pytest` checks.
 
 ---
 
@@ -130,5 +147,6 @@ python3 -m venv .venv
 * [02_governance_and_datasheet.md](docs/02_governance_and_datasheet.md) — Dataset Datasheet, GDPR controls, & Bias/Fairness audit
 * [03_ai_use_log.md](docs/03_ai_use_log.md) — AI assistance & verification transparency log
 * [04_looker_studio_dashboard_guide.md](docs/04_looker_studio_dashboard_guide.md) — Step-by-step Google Data Studio (Looker Studio) dashboard build guide using `data/gold/looker_studio/*.csv`
-* [ADR-0001](docs/adr/0001-engine-and-file-format.md) · [ADR-0002](docs/adr/0002-scd2-temporal-license-join.md) · [ADR-0003](docs/adr/0003-quarantine-vs-nullable-keys.md) — Architecture Decision Records
+* [dashboard/README.md](dashboard/README.md) — Live 5-page Looker Studio dashboard link, `SUM/SUM` formulas, and Day 5–6 decision summary
+* [ADR-0001](docs/adr/0001-engine-and-file-format.md) · [ADR-0002](docs/adr/0002-scd2-temporal-license-join.md) · [ADR-0003](docs/adr/0003-quarantine-vs-nullable-keys.md) · [ADR-0004](docs/adr/0004-aws-s3-lakehouse-storage.md) — Architecture Decision Records
 * [portfolio_walkthrough.ipynb](notebooks/portfolio_walkthrough.ipynb) — Reproducible executed solo presentation notebook

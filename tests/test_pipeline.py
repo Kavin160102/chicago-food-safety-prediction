@@ -288,3 +288,26 @@ def test_looker_studio_gold_exports_reconcile(con):
         f"SELECT COUNT(*) FROM read_csv_auto('{LOOKER_REPEAT_OFFENDERS_CSV.as_posix()}')"
     ).fetchone()[0]
     assert ro_rows == 1000
+
+
+def test_s3_uri_builder_and_security_hygiene():
+    from src.pipeline.config import DOCS_DIR, PROJECT_ROOT
+    from src.pipeline.s3_sync import build_s3_uri
+
+    assert (
+        build_s3_uri("my-bucket", "gold/fact_food_inspections.parquet")
+        == "s3://my-bucket/gold/fact_food_inspections.parquet"
+    )
+    assert (
+        build_s3_uri("s3://my-bucket/", "/gold/fact.parquet", prefix="/chicago/")
+        == "s3://my-bucket/chicago/gold/fact.parquet"
+    )
+    with pytest.raises(ValueError):
+        build_s3_uri("   ", "gold/fact.parquet")
+
+    # Verify AWS credentials are blocked from Git and documentation artifacts exist
+    gitignore = (PROJECT_ROOT / ".gitignore").read_text()
+    assert ".env" in gitignore
+    assert (PROJECT_ROOT / ".env.example").exists()
+    assert (DOCS_DIR / "adr" / "0004-aws-s3-lakehouse-storage.md").exists()
+    assert (PROJECT_ROOT / "dashboard" / "README.md").exists()
