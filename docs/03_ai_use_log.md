@@ -1,0 +1,10 @@
+# AI-Use & Verification Log (Days 1 & 4 Academic Integrity Requirement)
+
+> **Purpose:** Document how AI assistance was used during this solo portfolio project and how every output, SQL query, number, and engineering claim was independently verified against the actual datasets and automated tests.
+
+| Stage | How AI Assistance Was Used | Independent Verification Performed |
+| :--- | :--- | :--- |
+| **1. Project Scoping & Profiling** | Synthesized portfolio requirements across Days 1–7 lecture notes and drafted `src/pipeline/profile_sources.py` to compute schema, null, join-coverage, and fan-out stats. | Executed `.venv/bin/python -m src.pipeline.profile_sources` directly against the local 881 MB CSVs; verified exact row counts (`319,877` & `1,214,299`), join coverage (`94.81%`), and naive fan-out (`6.82×` / `2,069,616` rows). |
+| **2. Bronze → Silver & Quarantine Rules** | Drafted DuckDB SQL validation rules and regime-aware violation parser (`src/pipeline/bronze_to_silver.py`). | Caught and fixed a real DuckDB CSV auto-date-parsing pitfall by switching Bronze ingestion to `all_varchar=true` (schema-on-read); verified exact anomaly counts (`182` inspection rows & `5,833` license rows quarantined) and 100% row reconciliation. |
+| **3. Gold Star Schema & SCD Type 2** | Designed Kimball Star Schema and non-overlapping SCD Type 2 interval logic in `src/pipeline/silver_to_gold.py`. | Verified via `pytest` (`tests/test_pipeline.py`) that `fact_food_inspections` has exactly `319,695` rows (zero fan-out), zero overlapping SCD2 intervals, zero orphan foreign keys, and exact `SUM/SUM` KPI reconciliation across all 5 Gold marts. |
+| **4. Documentation, ADRs & Notebook** | Structured the solo proposal, 3 ADRs, Governance Pack, README, and portfolio walkthrough notebook. | Executed the full pipeline from scratch (`python -m src.pipeline.run`), ran all 10 `pytest` checks, and executed `notebooks/portfolio_walkthrough.ipynb` top-to-bottom via `nbclient` to confirm every printed table and chart matches the Gold Parquet files. |

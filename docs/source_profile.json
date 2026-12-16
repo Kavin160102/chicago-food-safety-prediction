@@ -1,0 +1,142 @@
+{
+  "sources": [
+    {
+      "source": "Food_Inspections_20261216.csv",
+      "size_mb": 358.09,
+      "rows": 319877,
+      "columns": 17,
+      "date_ranges": {
+        "Inspection Date": "2010-01-04 -> 2026-12-15"
+      },
+      "worst_null_col": "Violations",
+      "worst_null_pct": 28.28,
+      "candidate_keys": [
+        "Inspection ID"
+      ],
+      "null_counts": {
+        "AKA Name": 2425,
+        "License #": 19,
+        "Facility Type": 5366,
+        "Risk": 89,
+        "City": 185,
+        "State": 76,
+        "Zip": 43,
+        "Inspection Type": 1,
+        "Violations": 90474,
+        "Latitude": 1069,
+        "Longitude": 1069,
+        "Location": 1069
+      }
+    },
+    {
+      "source": "Business_Licenses_20261216.csv",
+      "size_mb": 523.31,
+      "rows": 1214299,
+      "columns": 37,
+      "date_ranges": {
+        "APPLICATION CREATED DATE": "2000-06-19 -> 2026-12-15",
+        "APPLICATION REQUIREMENTS COMPLETE": "2000-06-16 -> 2026-12-15",
+        "PAYMENT DATE": "1997-04-15 -> 2026-12-15",
+        "LICENSE TERM START DATE": "1995-02-16 -> 2028-07-16",
+        "LICENSE TERM EXPIRATION DATE": "0206-08-17 -> 9999-01-01",
+        "LICENSE APPROVED FOR ISSUANCE": "2000-06-16 -> 2026-12-15",
+        "DATE ISSUED": "2002-01-02 -> 2026-12-15",
+        "LICENSE STATUS CHANGE DATE": "2002-01-08 -> 2026-12-15"
+      },
+      "worst_null_col": "LICENSE STATUS CHANGE DATE",
+      "worst_null_pct": 93.35,
+      "candidate_keys": [
+        "LICENSE ID"
+      ],
+      "null_counts": {
+        "STATE": 12,
+        "ZIP CODE": 329,
+        "WARD": 92010,
+        "PRECINCT": 94093,
+        "WARD PRECINCT": 91374,
+        "POLICE DISTRICT": 92343,
+        "COMMUNITY AREA": 99733,
+        "COMMUNITY AREA NAME": 99800,
+        "NEIGHBORHOOD": 100777,
+        "BUSINESS ACTIVITY ID": 549179,
+        "BUSINESS ACTIVITY": 549179,
+        "LICENSE NUMBER": 1,
+        "APPLICATION CREATED DATE": 930861,
+        "APPLICATION REQUIREMENTS COMPLETE": 18415,
+        "PAYMENT DATE": 22691,
+        "LICENSE TERM START DATE": 2719,
+        "LICENSE TERM EXPIRATION DATE": 170,
+        "LICENSE APPROVED FOR ISSUANCE": 56292,
+        "LICENSE STATUS CHANGE DATE": 1133527,
+        "SSA": 897934,
+        "LATITUDE": 93678,
+        "LONGITUDE": 93678,
+        "LOCATION": 93678
+      }
+    }
+  ],
+  "join_coverage": {
+    "total_inspection_rows": 319877,
+    "matched_all_rows": 303275,
+    "all_row_coverage_pct": 94.81,
+    "nonzero_license_rows": 319013,
+    "matched_nonzero_rows": 303275,
+    "nonzero_row_coverage_pct": 95.07,
+    "distinct_nonzero_keys": 49489,
+    "matched_nonzero_keys": 46612,
+    "distinct_key_coverage_pct": 94.19,
+    "null_license_rows": 19,
+    "zero_license_rows": 845,
+    "top_unmatched_examples": [
+      {
+        "license_key": "0",
+        "facility_type": "Restaurant",
+        "row_count": 211
+      },
+      {
+        "license_key": "0",
+        "facility_type": "Special Event",
+        "row_count": 175
+      },
+      {
+        "license_key": "0",
+        "facility_type": "NULL",
+        "row_count": 73
+      },
+      {
+        "license_key": "0",
+        "facility_type": "Shelter",
+        "row_count": 65
+      },
+      {
+        "license_key": "0",
+        "facility_type": "School",
+        "row_count": 49
+      },
+      {
+        "license_key": "51091",
+        "facility_type": "School",
+        "row_count": 35
+      },
+      {
+        "license_key": "0",
+        "facility_type": "CHURCH",
+        "row_count": 35
+      },
+      {
+        "license_key": "2046661",
+        "facility_type": "School",
+        "row_count": 35
+      }
+    ]
+  },
+  "fanout_risk": {
+    "distinct_business_licenses": 351360,
+    "total_business_license_rows": 1214298,
+    "avg_terms_per_license": 3.46,
+    "max_terms_per_license": 26,
+    "licenses_with_multiple_terms": 210264,
+    "naive_inner_join_rows": 2069616,
+    "fanout_multiplier": 6.82
+  }
+}

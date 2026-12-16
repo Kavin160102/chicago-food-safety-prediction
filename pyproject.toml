@@ -1,0 +1,9 @@
+[project]
+name = "chicago-food-safety-bi"
+version = "1.0.0"
+description = "Big Data & BI Solo Portfolio Project: Chicago Food Inspections & Business Licenses Medallion Lakehouse"
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

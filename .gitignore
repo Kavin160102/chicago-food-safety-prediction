@@ -1,0 +1,21 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw source CSVs and generated medallion data (never commit raw/derived data)
+*.csv
+data/bronze/*
+data/silver/*
+data/quarantine/*
+data/gold/*
+!data/.gitignore
+!data/bronze/.gitkeep
+!data/silver/.gitkeep
+!data/quarantine/.gitkeep
+!data/gold/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
