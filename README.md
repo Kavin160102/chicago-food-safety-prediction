@@ -1,7 +1,7 @@
 # Chicago Food Safety & Business Licensing — Big Data & BI Solo Portfolio
 
 > **Course:** Big Data & Business Intelligence (`BST-CS4BD-08`)  
-> **Author:** Solo Portfolio Presentation  
+> **Author:** Kavin Ganapathy 
 > **Stack:** DuckDB · Apache Parquet (ZSTD) · Python · Pytest · Kimball Star Schema (SCD Type 2)
 
 ---
